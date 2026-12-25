@@ -1,11 +1,12 @@
 import { Location } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { Toast } from 'primeng/toast';
 import { ServicoCard } from './servico-card/servico-card';
 import { CommunityService } from '../../data/community-services/models/communityService';
 import { CommunityServices } from '../../data/community-services/community-services';
-
+import { finalize } from 'rxjs';
+import { MessageService } from 'primeng/api';
+import { AuthService } from '../auth/services/auth';
 @Component({
   selector: 'app-meus-servicos',
   imports: [Toast, ServicoCard],
@@ -15,22 +16,38 @@ import { CommunityServices } from '../../data/community-services/community-servi
 export class MeusServicos implements OnInit {
   private location = inject(Location);
   private communityServiceService = inject(CommunityServices);
-  services: CommunityService[] = [];
+  private messageService = inject(MessageService);
+  private authService = inject(AuthService);
+
+  services = signal<CommunityService[]>([]);
+  loading = signal<boolean>(true);
 
   ngOnInit(): void {
     this.onInit();
   }
 
-  private onInit() {
-    this.communityServiceService.get().subscribe({
-      next: (services) => {
-        this.services = services;
-        console.log('MeusServicos component initialized', this.services);
-      },
-      error: () => {
-        // Exibir mensagem de erro
-      },
-    });
+  private onInit(): void {
+    this.loading.set(true);
+    const user = this.authService.currentUser();
+
+    this.communityServiceService
+      .get()
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (services) => {
+          if (user) {
+            const userServices = services.filter((service) => service.contributorId === user.id);
+            this.services.set(userServices);
+          }
+        },
+        error: () => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Erro',
+            detail: 'Algo deu errado, Tente novamente mais tarde.',
+          });
+        },
+      });
   }
 
   public back() {
@@ -44,10 +61,14 @@ export class MeusServicos implements OnInit {
   deleteService(serviceId: number): void {
     this.communityServiceService.delete(serviceId).subscribe({
       next: () => {
-        this.services = this.services.filter((service) => service.id !== serviceId);
+        this.services.set(this.services().filter((service) => service.id !== serviceId));
       },
       error: () => {
-        // Exibir mensagem de erro
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Erro',
+          detail: 'Algo deu errado, Tente novamente mais tarde.',
+        });
       },
     });
   }
