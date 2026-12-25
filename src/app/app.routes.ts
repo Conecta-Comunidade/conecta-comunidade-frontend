@@ -50,6 +50,12 @@ export const routes: Routes = [
           import('./features/criar-servico/criar-servico').then((m) => m.CriarServico),
         title: 'Criar Serviços',
       },
+      {
+        path: 'meus-servicos',
+        loadComponent: () =>
+          import('./features/meus-servicos/meus-servicos').then((m) => m.MeusServicos),
+        title: 'Meus Serviços',
+      },
     ],
   },
 ];

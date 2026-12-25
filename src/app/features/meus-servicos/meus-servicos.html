@@ -1,0 +1,56 @@
+<section
+  class="flex min-h-full flex-col gap-5 rounded-2xl bg-slate-50 px-4 py-6 sm:px-6 sm:py-8 md:gap-8"
+>
+  <header class="flex items-center gap-2 md:gap-4">
+    <button
+      type="button"
+      (click)="back()"
+      class="group flex shrink-0 cursor-pointer items-center gap-2 text-sm font-medium text-slate-500 transition-colors hover:text-blue-600"
+    >
+      <i
+        class="pi pi-arrow-left text-xs transition-transform duration-200 group-hover:-translate-x-1"
+      ></i>
+      <span class="hidden sm:inline">Voltar</span>
+    </button>
+
+    <div class="min-w-0 flex-1 text-center">
+      <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Meus Serviços</h1>
+      <p class="mt-1 hidden text-sm text-slate-500 sm:block">Gerencie seus serviços cadastrados</p>
+    </div>
+  </header>
+
+  <section class="flex flex-col gap-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-base font-semibold text-slate-800">Serviços cadastrados</h2>
+        <p class="mt-1 text-sm text-slate-500">{{ services.length }} serviços encontrados</p>
+      </div>
+    </div>
+
+    @if (services.length > 0) {
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        @for (service of services; track service.id) {
+          <app-servico-card
+            [service]="service"
+            [showDelete]="true"
+            (delete)="confirmDelete($event)"
+          />
+        }
+      </div>
+    } @else {
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center"
+      >
+        <div class="mb-4 flex size-14 items-center justify-center rounded-full bg-blue-50">
+          <i class="pi pi-briefcase text-2xl text-blue-500"></i>
+        </div>
+
+        <h3 class="text-base font-semibold text-slate-800">Nenhum serviço cadastrado</h3>
+
+        <p class="mt-2 max-w-sm text-sm text-slate-500">
+          Você ainda não cadastrou nenhum serviço. Quando cadastrar, eles aparecerão aqui.
+        </p>
+      </div>
+    }
+  </section>
+</section>
