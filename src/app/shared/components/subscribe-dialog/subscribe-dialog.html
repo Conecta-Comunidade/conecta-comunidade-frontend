@@ -1,0 +1,47 @@
+<p-dialog
+  header="Inscrever-se no serviço"
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '28rem' }"
+  [draggable]="false"
+>
+  <div class="flex flex-col gap-4">
+    <div>
+      <h2 class="font-semibold text-slate-900">
+        {{ service().nome }}
+      </h2>
+
+      <p class="mt-1 text-sm text-slate-500">Selecione um horário para realizar sua inscrição.</p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2">
+      @for (horario of horarios(); track horario) {
+        <button
+          type="button"
+          (click)="selectHorario(horario)"
+          class="cursor-pointer rounded-lg px-3 py-3 text-sm font-medium transition-colors"
+          [class.bg-blue-50]="selectedHorario() === horario"
+          [class.text-blue-700]="selectedHorario() === horario"
+          [class.text-slate-600]="selectedHorario() !== horario"
+        >
+          {{ horario }}
+        </button>
+      }
+    </div>
+
+    <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+      <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="visible = false" />
+
+      <app-button [disabled]="!selectedHorario() || confirmando()" (click)="subscribe()">
+        <i class="pi pi-check"></i>
+        @if (!confirmando()) {
+          Confirmar inscrição
+        } @else {
+          Confirmando...
+        }
+      </app-button>
+    </div>
+  </div>
+</p-dialog>
+
+<p-toast position="top-center" life="4000"></p-toast>

@@ -27,11 +27,7 @@
     } @else if (services().length > 0) {
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         @for (service of services(); track service.id) {
-          <app-servico-card
-            [service]="service"
-            [showDelete]="true"
-            (delete)="confirmDelete($event)"
-          />
+          <app-servico-card [service]="service" (subscribed)="onServiceSubscribed()" />
         }
       </div>
     } @else {

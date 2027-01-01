@@ -1,96 +1,88 @@
 import { Location } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Button } from '../../shared/components/button/button';
+import { MessageService } from 'primeng/api';
+import { CommunityServices } from '../../data/community-services/community-services';
+import { CommunityService } from '../../data/community-services/models/communityService';
+import { ServicoCard } from '../../shared/components/servico-card/servico-card';
 
 @Component({
   selector: 'app-buscar-servicos',
-  imports: [FormsModule, Button],
+  imports: [FormsModule, ServicoCard],
   templateUrl: './buscar-servicos.html',
   styles: ``,
 })
-export class BuscarServicos {
+export class BuscarServicos implements OnInit {
   private readonly location = inject(Location);
+  private readonly communityServiceService = inject(CommunityServices);
+  private readonly messageService = inject(MessageService);
 
-  termoBusca = '';
+  loading = signal<boolean>(true);
+
+  // Lista original recebida da API
+  private allServices: CommunityService[] = [];
+
+  // Lista exibida após aplicação dos filtros
+  services = signal<CommunityService[]>([]);
 
   especialidadeSelecionada = '';
-
   disponibilidadeSelecionada = '';
 
-  especialidades = ['Beleza', 'Saúde', 'Educação', 'Assistência Social'];
-
-  servicos = [
-    {
-      id: 1,
-      servico: 'Corte de cabelo gratuito',
-      especialidade: 'Beleza',
-      data: '12/09/2026',
-      hora: '09:30',
-      CONTRIBUTOR: 'Carlos Cabelos',
-      local: 'Centro Comunitário',
-      vagas: 5,
-      icone: 'pi pi-user-plus',
-      cor: '#c084fc',
-    },
-    {
-      id: 2,
-      servico: 'Atendimento odontológico',
-      especialidade: 'Saúde',
-      data: '12/09/2026',
-      hora: '09:30',
-      CONTRIBUTOR: 'Dra. Camila Horta',
-      local: 'UBS Municipal',
-      vagas: 2,
-      icone: 'pi pi-heart',
-      cor: '#7dd3fc',
-    },
-    {
-      id: 3,
-      servico: 'Aulas de reforço escolar',
-      especialidade: 'Educação',
-      data: '12/09/2026',
-      hora: '09:30',
-      CONTRIBUTOR: 'Maria de Sousa',
-      local: 'Escola Municipal São Francisco',
-      vagas: 0,
-      icone: 'pi pi-book',
-      cor: '#22c55e',
-    },
+  especialidades = [
+    { label: 'Beleza', value: 'BEAUTY' },
+    { label: 'Saúde', value: 'HEALTH' },
+    { label: 'Educação', value: 'EDUCATION' },
+    { label: 'Esporte', value: 'SPORTS' },
+    { label: 'Lazer', value: 'LEISURE' },
+    { label: 'Outros', value: 'OTHER' },
   ];
 
-  servicosFiltrados = this.servicos;
+  ngOnInit(): void {
+    this.carregarServicos();
+  }
 
-  back() {
+  onServiceSubscribed() {
+    this.carregarServicos();
+  }
+
+  private carregarServicos(): void {
+    this.loading.set(true);
+
+    this.communityServiceService.get().subscribe({
+      next: (servicos) => {
+        this.allServices = servicos;
+        this.filtrarServicos();
+        this.loading.set(false);
+      },
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Erro',
+          detail: 'Erro ao carregar serviços',
+        });
+
+        this.loading.set(false);
+      },
+    });
+  }
+
+  back(): void {
     this.location.back();
   }
 
-  buscarServicos() {
-    this.filtrarServicos();
-  }
-
-  filtrarServicos() {
-    const termo = this.termoBusca.trim().toLowerCase();
-
-    this.servicosFiltrados = this.servicos.filter((servico) => {
-      const correspondeBusca =
-        !termo ||
-        servico.servico.toLowerCase().includes(termo) ||
-        servico.CONTRIBUTOR.toLowerCase().includes(termo);
-
+  filtrarServicos(): void {
+    const filtrados = this.allServices.filter((servico) => {
       const correspondeEspecialidade =
-        !this.especialidadeSelecionada || servico.especialidade === this.especialidadeSelecionada;
+        !this.especialidadeSelecionada || servico.area === this.especialidadeSelecionada;
 
       const correspondeDisponibilidade =
         !this.disponibilidadeSelecionada ||
         (this.disponibilidadeSelecionada === 'disponivel' && servico.vagas > 0) ||
         (this.disponibilidadeSelecionada === 'indisponivel' && servico.vagas === 0);
 
-      return correspondeBusca && correspondeEspecialidade && correspondeDisponibilidade;
+      return correspondeEspecialidade && correspondeDisponibilidade;
     });
-  }
 
-  inscreverServico(servico: any) {
-    console.log('Inscrevendo no serviço:', servico);
+    this.services.set(filtrados);
   }
 }

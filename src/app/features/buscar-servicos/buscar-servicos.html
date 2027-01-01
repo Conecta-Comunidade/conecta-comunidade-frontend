@@ -14,7 +14,7 @@
       <span class="hidden sm:inline">Voltar</span>
     </button>
 
-    <div class="min-w-0 flex-1 text-center">
+    <div class="flex-1 text-center">
       <h1 class="text-lg font-bold tracking-tight text-slate-900 sm:text-xl md:text-2xl">
         Encontre um serviço
       </h1>
@@ -27,31 +27,8 @@
     <div class="w-7 shrink-0 sm:w-14"></div>
   </header>
 
-  <form
-    class="mx-auto flex w-full max-w-3xl flex-col gap-2 sm:flex-row"
-    (ngSubmit)="buscarServicos()"
-  >
-    <div class="relative flex-1">
-      <i class="pi pi-search absolute top-1/2 left-4 -translate-y-1/2 text-sm text-slate-400"></i>
-
-      <input
-        type="text"
-        id="busca"
-        name="busca"
-        [(ngModel)]="termoBusca"
-        placeholder="Buscar por serviço..."
-        class="h-11 w-full rounded-xl border border-slate-200 bg-white pr-4 pl-10 text-sm text-slate-800 shadow-sm transition outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-      />
-    </div>
-
-    <app-button class="w-full sm:w-auto">
-      <i class="pi pi-search mr-2 text-sm"></i>
-      <span>Buscar</span>
-    </app-button>
-  </form>
-
   <section
-    class="mx-auto w-full max-w-3xl rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:p-5"
+    class="mx-auto w-full max-w-5xl rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:p-5"
   >
     <div class="mb-4 flex items-center gap-2">
       <i class="pi pi-filter text-sm text-blue-500"></i>
@@ -74,9 +51,9 @@
         >
           <option value="">Todas as especialidades</option>
 
-          @for (especialidade of especialidades; track especialidade) {
-            <option [value]="especialidade">
-              {{ especialidade }}
+          @for (especialidade of especialidades; track especialidade.value) {
+            <option [value]="especialidade.value">
+              {{ especialidade.label }}
             </option>
           }
         </select>
@@ -102,104 +79,35 @@
     </div>
   </section>
 
-  <section class="mx-auto w-full max-w-3xl">
+  <section class="mx-auto w-full">
     <div class="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
       <h2 class="text-sm font-semibold text-slate-800">Serviços disponíveis</h2>
 
-      <span class="text-xs text-slate-500"> {{ servicosFiltrados.length }} encontrados </span>
+      <span class="text-xs text-slate-500"> {{ services().length }} encontrados </span>
     </div>
 
-    <div class="flex flex-col gap-3 md:gap-4">
-      @for (servico of servicosFiltrados; track servico.id) {
-        <article
-          class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:border-blue-200 hover:shadow-md"
+    <section class="flex w-full flex-col gap-5">
+      @if (loading()) {
+        <div class="flex flex-col items-center justify-center gap-3 py-16">
+          <i class="pi pi-spin pi-spinner text-3xl text-blue-500"></i>
+          <p class="text-sm text-slate-500">Carregando serviços disponíveis...</p>
+        </div>
+      } @else if (services().length > 0) {
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          @for (service of services(); track service.id) {
+            <app-servico-card [service]="service" (subscribed)="onServiceSubscribed()" />
+          }
+        </div>
+      } @else {
+        <div
+          class="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center"
         >
-          <div class="flex gap-3 p-4 sm:gap-4 sm:p-5">
-            <div
-              class="flex size-11 shrink-0 items-center justify-center rounded-xl sm:size-14"
-              [style.background-color]="servico.cor"
-            >
-              <i [class]="servico.icone" class="text-lg text-slate-900 sm:text-xl"></i>
-            </div>
-
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div class="min-w-0">
-                  <span
-                    class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600"
-                  >
-                    {{ servico.especialidade }}
-                  </span>
-
-                  <h2 class="mt-2 text-sm font-semibold text-slate-900 sm:text-base">
-                    {{ servico.servico }}
-                  </h2>
-
-                  <p class="mt-1 truncate text-xs text-slate-500 sm:text-sm">
-                    <i class="pi pi-user mr-1"></i>
-                    {{ servico.CONTRIBUTOR }}
-                  </p>
-                </div>
-
-                <span
-                  class="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold"
-                  [class.bg-green-50]="servico.vagas > 0"
-                  [class.text-green-700]="servico.vagas > 0"
-                  [class.bg-red-50]="servico.vagas === 0"
-                  [class.text-red-600]="servico.vagas === 0"
-                >
-                  <i
-                    class="pi"
-                    [class.pi-check-circle]="servico.vagas > 0"
-                    [class.pi-times-circle]="servico.vagas === 0"
-                  ></i>
-
-                  @if (servico.vagas > 0) {
-                    {{ servico.vagas }}
-                    {{ servico.vagas === 1 ? 'vaga disponível' : 'vagas disponíveis' }}
-                  } @else {
-                    Sem vagas
-                  }
-                </span>
-              </div>
-
-              <div
-                class="mt-4 flex flex-col gap-2 text-xs text-slate-500 sm:flex-row sm:flex-wrap sm:gap-x-5"
-              >
-                <span>
-                  <i class="pi pi-calendar mr-1.5"></i>
-                  {{ servico.data }}
-                </span>
-
-                <span>
-                  <i class="pi pi-clock mr-1.5"></i>
-                  {{ servico.hora }}
-                </span>
-
-                <span class="truncate">
-                  <i class="pi pi-map-marker mr-1.5"></i>
-                  {{ servico.local }}
-                </span>
-              </div>
-            </div>
+          <div class="mb-4 flex size-14 items-center justify-center rounded-full bg-blue-50">
+            <i class="pi pi-briefcase text-2xl text-blue-500"></i>
           </div>
-
-          <div
-            class="flex items-center justify-end border-t border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5"
-          >
-            @if (servico.vagas > 0) {
-              <app-button
-                type="button"
-                class="w-full text-sm sm:w-auto"
-                (click)="inscreverServico(servico)"
-              >
-                <i class="pi pi-user-plus mr-1"></i>
-                Inscrever-se
-              </app-button>
-            }
-          </div>
-        </article>
+          <h3 class="text-base font-semibold text-slate-800">Nenhum serviço cadastrado</h3>
+        </div>
       }
-    </div>
+    </section>
   </section>
 </section>

@@ -11,7 +11,7 @@ export class Button {
 
   classes() {
     return cn(
-      'cursor-pointer text-sm md:text-base rounded-lg bg-blue-500 px-4 py-2 font-semibold text-white transition-colors hover:bg-blue-500/90',
+      'cursor-pointer text-sm md:text-base rounded-lg bg-blue-400 px-4 py-2 font-semibold text-white transition-colors hover:bg-blue-500/90',
       this.disabled() ? 'opacity-70 cursor-not-allowed pointer-events-none' : '',
       this.class(),
     );

@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Toast } from 'primeng/toast';
-import { ServicoCard } from './servico-card/servico-card';
+import { ServicoCard } from '../../shared/components/servico-card/servico-card';
 import { CommunityService } from '../../data/community-services/models/communityService';
 import { CommunityServices } from '../../data/community-services/community-services';
 import { finalize } from 'rxjs';
@@ -23,10 +23,14 @@ export class MeusServicos implements OnInit {
   loading = signal<boolean>(true);
 
   ngOnInit(): void {
-    this.onInit();
+    this.loadServices();
   }
 
-  private onInit(): void {
+  onServiceSubscribed(): void {
+    this.loadServices();
+  }
+
+  private loadServices(): void {
     this.loading.set(true);
     const user = this.authService.currentUser();
 
@@ -52,10 +56,6 @@ export class MeusServicos implements OnInit {
 
   public back() {
     this.location.back();
-  }
-
-  confirmDelete(serviceId: number): void {
-    // Abrir confirmação antes de excluir
   }
 
   deleteService(serviceId: number): void {
